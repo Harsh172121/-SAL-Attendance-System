@@ -235,60 +235,24 @@ body {
   animation: workflow-fade 0.45s ease-out forwards;
 }
 
-@keyframes workflow-pop {
-  0% {
-    transform: scale(0.96);
-  }
-  60% {
-    transform: scale(1.02);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.workflow-pop {
-  animation: workflow-pop 0.4s ease-out 0.5s both;
-}
-
-@keyframes workflow-bar {
-  from {
-    width: 0;
-  }
-  to {
-    width: var(--bar-width, 100%);
-  }
-}
-
-.workflow-bar {
-  animation: workflow-bar 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
-}
-
-@keyframes workflow-progress {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-.workflow-progress {
-  animation-name: workflow-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .workflow-fade,
-  .workflow-pop,
-  .workflow-bar,
-  .workflow-progress {
+  .workflow-draw {
     animation: none;
     opacity: 1;
+    stroke-dashoffset: 0;
   }
+}
 
-  .workflow-bar {
-    width: var(--bar-width, 100%);
+@keyframes workflow-draw {
+  from {
+    stroke-dashoffset: 100;
   }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.workflow-draw {
+  animation: workflow-draw 2.6s ease-out both;
 }

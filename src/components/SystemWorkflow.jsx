@@ -1,227 +1,129 @@
 /**
  * SAL Education - College Attendance Management System
- * System workflow walkthrough for the project demo page.
+ * System workflow diagram for the project demo page.
  *
- * One story, told in six steps: login, setup, roll call, save,
- * student view, reports. Steps advance on their own while the
- * section is on screen; clicking a step jumps to it and pauses.
+ * The whole flow as one connected path: six steps in a snake on
+ * desktop, a vertical line on mobile. A pulse travels the path and
+ * each step lights up as it passes. Hovering pauses the pulse;
+ * clicking a step pins it.
  */
 
 import { useEffect, useRef, useState } from 'react';
 
-const STEP_MS = 3400;
+const STEP_MS = 1600;
+
+const iconProps = {
+  className: 'h-6 w-6',
+  fill: 'none',
+  viewBox: '0 0 24 24',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+};
 
 const steps = [
   {
     id: 'login',
-    title: 'Everyone signs in from one page',
-    body: 'Admin, teacher and student use the same login. The system reads the role from the account and opens the right dashboard — nobody picks a portal.',
+    role: 'Everyone',
+    title: 'One login for all',
+    body: 'Admin, teacher and student sign in on the same page. The role comes from the account, so each person lands on their own dashboard.',
+    detail: 'No separate portals to remember — one address, three dashboards.',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+        <path d="m10 17 5-5-5-5" />
+        <path d="M15 12H3" />
+      </svg>
+    ),
   },
   {
     id: 'setup',
-    title: 'Admin sets up the term once',
-    body: 'Classes, batches, subjects and teachers are created up front, and every lecture slot is placed on the timetable. After that, daily work runs itself.',
+    role: 'Admin',
+    title: 'Term is set up once',
+    body: 'Classes, batches, subjects and teachers are created, and every lecture is placed on the timetable before the term begins.',
+    detail: 'CE-B, batches A–C, subjects and Mon–Sat slots — configured one time.',
+    icon: (
+      <svg {...iconProps}>
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+        <path d="m9 16 2 2 4-4" />
+      </svg>
+    ),
   },
   {
     id: 'rollcall',
-    title: 'Teacher takes roll call',
-    body: 'The slot for the current lecture is already on the teacher\u2019s screen. Theory loads the full class, a lab loads only that batch. Mark all present, tap the absentees, done.',
+    role: 'Teacher',
+    title: 'Roll call in a minute',
+    body: 'The current lecture is already on screen. Theory loads the full class, a lab loads only that batch — mark all present, tap the absentees.',
+    detail: 'Proxy lectures too: a teacher on leave hands the slot to a peer.',
+    icon: (
+      <svg {...iconProps}>
+        <rect x="8" y="2" width="8" height="4" rx="1" />
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+        <path d="m9 14 2 2 4-4" />
+      </svg>
+    ),
   },
   {
     id: 'save',
-    title: 'Attendance is saved, once',
-    body: 'The record goes to PostgreSQL with the teacher\u2019s name and time on it. The same slot cannot be marked twice for a day — a correction updates the same record.',
+    role: 'System',
+    title: 'Saved once, with a name on it',
+    body: 'The record goes to PostgreSQL stamped with who marked it and when. The same slot cannot be marked twice for a day.',
+    detail: 'A correction edits the same record — no duplicates, full audit trail.',
+    icon: (
+      <svg {...iconProps}>
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+        <path d="M3 12a9 3 0 0 0 18 0" />
+      </svg>
+    ),
   },
   {
     id: 'student',
-    title: 'Student sees the percentage move',
-    body: 'Every saved lecture updates the student\u2019s subject-wise percentage immediately, so a drop below 75% is visible the day it happens, not at exam time.',
+    role: 'Student',
+    title: 'Percentage moves live',
+    body: 'Every saved lecture updates the student\u2019s subject-wise percentage at once, so falling below 75% shows up the same day.',
+    detail: 'Students also apply for leave and check their timetable here.',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M3 3v18h18" />
+        <path d="m7 15 4-6 4 3 5-8" />
+      </svg>
+    ),
   },
   {
     id: 'reports',
-    title: 'College gets its reports',
-    body: 'Admin can pull the defaulter list for any class in one click, and exam clearance is decided from the same records — no registers, no re-counting.',
+    role: 'College',
+    title: 'Reports without registers',
+    body: 'Defaulter lists for any class come out in one click, and exam clearance is decided from the same records.',
+    detail: 'Hall tickets, HOD reviews, teacher accountability — one source.',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6" />
+        <path d="M9 15h6M9 11h2" />
+      </svg>
+    ),
   },
 ];
 
-/* ------------------------------------------------------------------ */
-/* Small visuals, one per step. They remount on every step change,     */
-/* so their CSS animations replay.                                     */
-/* ------------------------------------------------------------------ */
-
-function LoginVisual() {
-  return (
-    <div className="mx-auto w-full max-w-xs rounded-xl border border-slate-700 bg-slate-900 p-5">
-      <p className="text-sm font-semibold text-white">SAL Education</p>
-      <p className="mt-0.5 text-xs text-slate-400">College Attendance Management System</p>
-      <div className="mt-4 space-y-2.5">
-        <div className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-300">
-          teacher@sal.edu
-        </div>
-        <div className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs tracking-widest text-slate-300">
-          ••••••••
-        </div>
-        <div className="workflow-pop rounded-md bg-blue-700 px-3 py-2 text-center text-xs font-semibold text-white">
-          Sign in
-        </div>
-      </div>
-      <p className="workflow-fade mt-3 text-center text-[11px] text-slate-400" style={{ animationDelay: '700ms' }}>
-        Role detected: <span className="font-semibold text-green-400">Teacher</span> → opening dashboard
-      </p>
-    </div>
-  );
-}
-
-function SetupVisual() {
-  const rows = [
-    ['Class', 'CE-B · Semester 6'],
-    ['Batches', 'A · B · C'],
-    ['Subjects', 'DBMS, OS, CN, WT'],
-    ['Timetable', 'Mon–Sat lecture slots'],
-  ];
-  return (
-    <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl border border-slate-700">
-      {rows.map(([label, value], i) => (
-        <div
-          key={label}
-          className="workflow-fade flex items-center justify-between bg-slate-900 px-4 py-3 text-sm odd:bg-slate-900/60"
-          style={{ animationDelay: `${i * 220}ms` }}
-        >
-          <span className="text-slate-400">{label}</span>
-          <span className="font-medium text-white">{value}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function RollCallVisual() {
-  const students = [
-    ['101', 'Aarav Patel', true],
-    ['102', 'Diya Shah', true],
-    ['103', 'Rohan Mehta', false],
-    ['104', 'Ananya Joshi', true],
-    ['105', 'Kabir Verma', true],
-  ];
-  return (
-    <div className="mx-auto w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-white">DBMS · Theory</p>
-        <span className="text-xs text-slate-400">10:30 AM</span>
-      </div>
-      <ul className="mt-3 divide-y divide-slate-800">
-        {students.map(([roll, name, present], i) => (
-          <li
-            key={roll}
-            className="workflow-fade flex items-center justify-between py-2 text-sm"
-            style={{ animationDelay: `${i * 240}ms` }}
-          >
-            <span className="text-slate-300">
-              <span className="mr-2 font-mono text-xs text-slate-500">{roll}</span>
-              {name}
-            </span>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                present ? 'bg-green-500/15 text-green-400' : 'bg-red-500/15 text-red-400'
-              }`}
-            >
-              {present ? 'Present' : 'Absent'}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="workflow-fade mt-3 text-xs text-slate-400" style={{ animationDelay: '1350ms' }}>
-        4 of 5 present · saved in under a minute
-      </p>
-    </div>
-  );
-}
-
-function SaveVisual() {
-  return (
-    <div className="mx-auto w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-4 font-mono text-xs">
-      <p className="text-slate-500">attendance_records</p>
-      <div className="workflow-fade mt-2 rounded-md bg-slate-950 px-3 py-2 text-slate-300" style={{ animationDelay: '200ms' }}>
-        DBMS · CE-B · today · marked by Prof. Shah
-      </div>
-      <div className="workflow-fade mt-2 rounded-md bg-slate-950 px-3 py-2 text-slate-300" style={{ animationDelay: '650ms' }}>
-        42 present · 3 absent · 10:31 AM
-      </div>
-      <div
-        className="workflow-fade mt-2 flex items-center gap-2 rounded-md border border-slate-800 px-3 py-2 text-slate-400"
-        style={{ animationDelay: '1200ms' }}
-      >
-        <svg className="h-3.5 w-3.5 shrink-0 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-        Same slot marked again? Blocked — record already exists.
-      </div>
-    </div>
-  );
-}
-
-function StudentVisual() {
-  return (
-    <div className="mx-auto w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-5">
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-sm font-semibold text-white">My attendance</p>
-          <p className="mt-0.5 text-xs text-slate-400">Semester 6 · all subjects</p>
-        </div>
-        <p className="text-3xl font-bold text-white">
-          79<span className="text-base text-slate-400">%</span>
-        </p>
-      </div>
-      <div className="relative mt-4 h-2 overflow-hidden rounded-full bg-slate-800">
-        <div className="workflow-bar h-full rounded-full bg-green-500" style={{ '--bar-width': '79%' }} />
-      </div>
-      <div className="relative mt-1.5 h-4 text-[11px] text-slate-500">
-        <span className="absolute" style={{ left: '75%', transform: 'translateX(-50%)' }}>
-          75% needed
-        </span>
-      </div>
-      <p className="workflow-fade mt-2 text-xs text-green-400" style={{ animationDelay: '1100ms' }}>
-        Above the line — eligible for exams.
-      </p>
-    </div>
-  );
-}
-
-function ReportsVisual() {
-  const rows = [
-    ['CE-A', '3 students below 75%'],
-    ['CE-B', '1 student below 75%'],
-    ['CE-C', 'All clear'],
-  ];
-  return (
-    <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl border border-slate-700">
-      <div className="flex items-center justify-between bg-slate-900 px-4 py-3">
-        <p className="text-sm font-semibold text-white">Defaulter report</p>
-        <span className="workflow-pop rounded-md bg-blue-700 px-2.5 py-1 text-[11px] font-semibold text-white">
-          Export
-        </span>
-      </div>
-      {rows.map(([cls, note], i) => (
-        <div
-          key={cls}
-          className="workflow-fade flex items-center justify-between border-t border-slate-800 bg-slate-900/60 px-4 py-3 text-sm"
-          style={{ animationDelay: `${350 + i * 240}ms` }}
-        >
-          <span className="font-medium text-white">{cls}</span>
-          <span className={note === 'All clear' ? 'text-green-400' : 'text-slate-300'}>{note}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-const visuals = [LoginVisual, SetupVisual, RollCallVisual, SaveVisual, StudentVisual, ReportsVisual];
-
-/* ------------------------------------------------------------------ */
+/* Desktop snake order: top row left→right, bottom row right→left.
+   Grid placement is done with order classes so the DOM (and mobile)
+   stays in step order. */
+const desktopOrder = [
+  'lg:col-start-1 lg:row-start-1',
+  'lg:col-start-2 lg:row-start-1',
+  'lg:col-start-3 lg:row-start-1',
+  'lg:col-start-3 lg:row-start-2',
+  'lg:col-start-2 lg:row-start-2',
+  'lg:col-start-1 lg:row-start-2',
+];
 
 export default function SystemWorkflow() {
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [pinned, setPinned] = useState(false);
+  const [hovering, setHovering] = useState(false);
   const [inView, setInView] = useState(false);
   const sectionRef = useRef(null);
 
@@ -230,147 +132,219 @@ export default function SystemWorkflow() {
     if (!el) return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.35 }
+      { threshold: 0.3 }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  const running = inView && !pinned && !hovering;
+
   useEffect(() => {
-    if (!playing || !inView) return undefined;
+    if (!running) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = setTimeout(() => setActive((a) => (a + 1) % steps.length), STEP_MS);
     return () => clearTimeout(timer);
-  }, [active, playing, inView]);
-
-  const jumpTo = (index) => {
-    setActive(index);
-    setPlaying(false);
-  };
-
-  const Visual = visuals[active];
+  }, [active, running]);
 
   return (
-    <section id="flowchart" ref={sectionRef} className="border-t border-slate-800 bg-slate-900/60 py-16 lg:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+    <section
+      id="flowchart"
+      ref={sectionRef}
+      className="relative overflow-hidden border-t border-slate-200 bg-white py-16 lg:py-24"
+    >
+      {/* faint dot grid, kept quiet */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.35]"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgb(148 163 184 / 0.45) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+          maskImage: 'radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 75%)',
+        }}
+      />
+
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
             How the system works
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">
-            From the first login of the term to the final defaulter list — this is the
-            whole flow, in the order it actually happens.
+          <p className="mt-3 text-sm leading-relaxed text-slate-500 sm:text-base">
+            From the first login of the term to the final defaulter list —
+            follow the line, that is the whole flow.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-          {/* Step list */}
-          <ol className="relative">
-            <span aria-hidden="true" className="absolute bottom-4 left-[15px] top-4 w-px bg-slate-800" />
-            <span
-              aria-hidden="true"
-              className="absolute left-[15px] top-4 w-px bg-blue-500 transition-all duration-700 ease-out"
-              style={{ height: `calc(${(active / (steps.length - 1)) * 100}% - 2rem)` }}
+        <div
+          className="relative mt-12 lg:mt-16"
+          onMouseEnter={() => setHovering(true)}
+          onMouseLeave={() => setHovering(false)}
+        >
+          {/* Desktop connecting path (behind the cards) */}
+          <svg
+            aria-hidden="true"
+            className="absolute inset-0 hidden h-full w-full lg:block"
+            viewBox="0 0 1200 560"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            <path
+              id="workflow-path"
+              d="M 200 128 H 1000 Q 1085 128 1085 205 V 355 Q 1085 432 1000 432 H 200"
+              stroke="#e2e8f0"
+              strokeWidth="2"
             />
+            <path
+              d="M 200 128 H 1000 Q 1085 128 1085 205 V 355 Q 1085 432 1000 432 H 200"
+              stroke="url(#workflow-gradient)"
+              strokeWidth="2"
+              pathLength="100"
+              strokeDasharray="100"
+              className={inView ? 'workflow-draw' : undefined}
+              style={inView ? undefined : { strokeDashoffset: 100 }}
+            />
+            <defs>
+              <linearGradient id="workflow-gradient" x1="0" y1="0" x2="1200" y2="560" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stopColor="#1d4ed8" />
+                <stop offset="1" stopColor="#16a34a" />
+              </linearGradient>
+            </defs>
+            {running && (
+              <>
+                <circle r="10" fill="#22c55e" opacity="0.25">
+                  <animateMotion dur={`${(STEP_MS * steps.length) / 1000}s`} repeatCount="indefinite">
+                    <mpath href="#workflow-path" />
+                  </animateMotion>
+                </circle>
+                <circle r="4.5" fill="#4ade80">
+                  <animateMotion dur={`${(STEP_MS * steps.length) / 1000}s`} repeatCount="indefinite">
+                    <mpath href="#workflow-path" />
+                  </animateMotion>
+                </circle>
+              </>
+            )}
+          </svg>
+
+          {/* Mobile connecting line */}
+          <span
+            aria-hidden="true"
+            className="absolute bottom-6 left-[27px] top-6 w-0.5 bg-slate-200 lg:hidden"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute left-[27px] top-6 w-0.5 bg-gradient-to-b from-blue-700 to-green-600 transition-all duration-700 ease-out lg:hidden"
+            style={{ height: `calc(${(active / (steps.length - 1)) * 100}% - 3rem)` }}
+          />
+
+          <ol className="relative grid gap-4 pl-16 sm:gap-5 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-14 lg:pl-0">
             {steps.map((step, i) => {
               const isActive = i === active;
               const isDone = i < active;
               return (
-                <li key={step.id} className="relative">
+                <li key={step.id} className={desktopOrder[i]}>
                   <button
                     type="button"
-                    onClick={() => jumpTo(i)}
+                    onClick={() => {
+                      setActive(i);
+                      setPinned(true);
+                    }}
                     aria-current={isActive ? 'step' : undefined}
-                    className="group flex w-full items-start gap-4 py-3 text-left"
+                    className={`group relative block h-full w-full rounded-2xl border p-5 text-left transition-all duration-500 ease-out sm:p-6 ${
+                      isActive
+                        ? '-translate-y-1 border-blue-600 bg-white shadow-[0_20px_45px_-20px_rgb(29_78_216/0.45)]'
+                        : 'border-slate-200 bg-white shadow-sm hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md'
+                    } ${inView ? 'translate-y-0 opacity-100' : 'opacity-0'} ${
+                      isActive && inView ? '-translate-y-1' : ''
+                    }`}
+                    style={{ transitionDelay: inView ? `${i * 140}ms` : '0ms' }}
                   >
+                    {/* node dot on the mobile line */}
                     <span
-                      className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-300 ${
-                        isActive
-                          ? 'border-blue-500 bg-blue-600 text-white'
-                          : isDone
-                            ? 'border-blue-500/60 bg-slate-900 text-blue-400'
-                            : 'border-slate-700 bg-slate-900 text-slate-500 group-hover:border-slate-500 group-hover:text-slate-300'
+                      aria-hidden="true"
+                      className={`absolute -left-16 top-6 flex h-14 w-14 items-center justify-center lg:hidden ${
+                        isActive ? 'text-green-600' : 'text-slate-400'
                       }`}
                     >
-                      {isDone ? (
-                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : (
-                        i + 1
-                      )}
+                      <span
+                        className={`h-3.5 w-3.5 rounded-full border-2 transition-all duration-300 ${
+                          isActive
+                            ? 'scale-125 border-green-500 bg-green-500 shadow-[0_0_0_6px_rgb(34_197_94/0.18)]'
+                            : isDone
+                              ? 'border-blue-700 bg-blue-700'
+                              : 'border-slate-300 bg-white'
+                        }`}
+                      />
                     </span>
-                    <span className="min-w-0 pt-1">
+
+                    <span className="flex items-start justify-between">
                       <span
-                        className={`block text-sm font-semibold transition-colors duration-300 sm:text-base ${
-                          isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-500 ${
+                          isActive
+                            ? 'bg-blue-700 text-white'
+                            : 'bg-blue-50 text-blue-700 group-hover:bg-blue-100'
                         }`}
                       >
-                        {step.title}
+                        {step.icon}
                       </span>
                       <span
-                        className={`grid transition-all duration-500 ease-out ${
-                          isActive ? 'mt-1.5 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        className={`font-mono text-sm font-semibold tabular-nums transition-colors duration-500 ${
+                          isActive ? 'text-green-600' : 'text-slate-400'
                         }`}
                       >
-                        <span className="overflow-hidden text-sm leading-relaxed text-slate-400">
-                          {step.body}
-                        </span>
+                        {String(i + 1).padStart(2, '0')}
                       </span>
+                    </span>
+
+                    <span className="mt-4 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                      {step.role}
+                    </span>
+                    <span className="mt-1 block text-base font-semibold text-slate-900 sm:text-lg">
+                      {step.title}
+                    </span>
+                    <span className="mt-2 block text-sm leading-relaxed text-slate-500">
+                      {step.body}
                     </span>
                   </button>
                 </li>
               );
             })}
           </ol>
+        </div>
 
-          {/* Visual panel */}
-          <div>
-            <div className="flex min-h-[320px] items-center rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-8 sm:px-8">
-              <div key={active} className="w-full">
-                <Visual />
-              </div>
-            </div>
-
-            {/* Progress + play/pause */}
-            <div className="mt-4 flex items-center gap-4">
+        {/* Active step detail + controls */}
+        <div className="mt-10 flex flex-col items-center gap-4 lg:mt-14">
+          <p key={active} className="workflow-fade max-w-xl text-center text-sm text-slate-500">
+            <span className="font-semibold text-slate-900">{steps[active].title}.</span>{' '}
+            {steps[active].detail}
+          </p>
+          <div className="flex items-center gap-2">
+            {steps.map((step, i) => (
+              <button
+                key={step.id}
+                type="button"
+                aria-label={`Go to step ${i + 1}: ${step.title}`}
+                onClick={() => {
+                  setActive(i);
+                  setPinned(true);
+                }}
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  i === active ? 'w-8 bg-green-500' : 'w-3 bg-slate-300 hover:bg-slate-400'
+                }`}
+              />
+            ))}
+            {pinned && (
               <button
                 type="button"
-                onClick={() => setPlaying((p) => !p)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-700 text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
-                aria-label={playing ? 'Pause walkthrough' : 'Play walkthrough'}
+                onClick={() => setPinned(false)}
+                className="ml-3 inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900"
               >
-                {playing ? (
-                  <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M6 4h3v12H6zM11 4h3v12h-3z" />
-                  </svg>
-                ) : (
-                  <svg className="ml-0.5 h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M6 4l10 6-10 6z" />
-                  </svg>
-                )}
+                <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M6 4l10 6-10 6z" />
+                </svg>
+                Play flow
               </button>
-              <div className="flex flex-1 gap-1.5" aria-hidden="true">
-                {steps.map((step, i) => (
-                  <span key={step.id} className="h-1 flex-1 overflow-hidden rounded-full bg-slate-800">
-                    {i < active && <span className="block h-full w-full bg-blue-500" />}
-                    {i === active && playing && inView && (
-                      <span
-                        key={`progress-${active}`}
-                        className="workflow-progress block h-full bg-blue-500"
-                        style={{ animationDuration: `${STEP_MS}ms` }}
-                      />
-                    )}
-                    {i === active && !(playing && inView) && (
-                      <span className="block h-full w-full bg-blue-500/60" />
-                    )}
-                  </span>
-                ))}
-              </div>
-              <span className="shrink-0 text-xs tabular-nums text-slate-500">
-                {active + 1} / {steps.length}
-              </span>
-            </div>
+            )}
           </div>
         </div>
       </div>
