@@ -3,7 +3,7 @@
  * Project Introduction & Interactive Demo Page
  *
  * A comprehensive, interactive presentation and live demonstration
- * explaining the architecture, workflow, features, and benefits of the
+ * explaining the architecture, features, and benefits of the
  * SAL Attendance Management System for non-technical visitors,
  * students, faculty, and administrators.
  */
@@ -11,7 +11,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import salLogo from '../assets/SAL.png';
-import SystemWorkflow from '../components/SystemWorkflow';
 
 // ============================================================================
 // SVG ICONS (Clean, lightweight, self-contained)
@@ -225,10 +224,6 @@ export default function ProjectDemo() {
             <a href="#stakeholders" className="hover:text-white transition-colors">
               Stakeholders
             </a>
-            <a href="#flowchart" className="hover:text-green-400 transition-colors flex items-center gap-1.5">
-              <span>How It Works</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            </a>
             <a href="#sandbox" className="hover:text-white transition-colors">
               Interactive Demo
             </a>
@@ -287,15 +282,8 @@ export default function ProjectDemo() {
             {/* Call to Action Buttons */}
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <a
-                href="#flowchart"
-                className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-base shadow-xl shadow-blue-900/40 transition-all duration-300 transform hover:-translate-y-0.5 flex items-center gap-2"
-              >
-                <span>See How It Works</span>
-                <Icons.ArrowRight />
-              </a>
-              <a
                 href="#sandbox"
-                className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-semibold text-base border border-slate-700 transition-all duration-300 flex items-center gap-2"
+                className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-base shadow-xl shadow-blue-900/40 transition-all duration-300 transform hover:-translate-y-0.5 flex items-center gap-2"
               >
                 <span>Try Live Demo</span>
                 <Icons.Play />
@@ -532,8 +520,6 @@ export default function ProjectDemo() {
           </div>
         </div>
       </section>
-
-      <SystemWorkflow />
 
       {/* ===================================================================== */}
       {/* SECTION 3: INTERACTIVE LIVE SANDBOX DEMO                              */}
