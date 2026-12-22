@@ -217,36 +217,78 @@ body {
 }
 
 /* ============================================================
-   Flowchart Animated Directional Connectors & Indicators
+   System workflow walkthrough (ProjectDemo page)
    ============================================================ */
-@keyframes flow-dash {
+@keyframes workflow-fade {
   from {
-    stroke-dashoffset: 24;
+    opacity: 0;
+    transform: translateY(6px);
   }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@keyframes flow-dot {
+.workflow-fade {
+  opacity: 0;
+  animation: workflow-fade 0.45s ease-out forwards;
+}
+
+@keyframes workflow-pop {
   0% {
-    transform: translateY(-8px);
-    opacity: 0.2;
+    transform: scale(0.96);
   }
-  50% {
-    opacity: 1;
+  60% {
+    transform: scale(1.02);
   }
   100% {
-    transform: translateY(8px);
-    opacity: 0.2;
+    transform: scale(1);
   }
 }
 
-.animate-flow-dash {
-  animation: flow-dash 1.2s linear infinite;
+.workflow-pop {
+  animation: workflow-pop 0.4s ease-out 0.5s both;
 }
 
-.animate-flow-dot {
-  animation: flow-dot 1.5s ease-in-out infinite;
+@keyframes workflow-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--bar-width, 100%);
+  }
 }
 
+.workflow-bar {
+  animation: workflow-bar 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+@keyframes workflow-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.workflow-progress {
+  animation-name: workflow-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-fade,
+  .workflow-pop,
+  .workflow-bar,
+  .workflow-progress {
+    animation: none;
+    opacity: 1;
+  }
+
+  .workflow-bar {
+    width: var(--bar-width, 100%);
+  }
+}
